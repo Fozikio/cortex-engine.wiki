@@ -6,7 +6,7 @@ cortex-engine is a cognitive memory layer for AI agents. It sits between your ag
 
 ```
 ┌─────────────┐     ┌──────────────────┐     ┌───────────┐
-│  AI Agent   │────▶│  cortex-engine   │────▶│ Firestore │
+│  AI Agent   │ ──▶ │  cortex-engine   │───▶│ Firestore │
 │ (Claude,    │ MCP │                  │     │           │
 │  Cursor,    │ or  │  ┌────────────┐  │     │ memories  │
 │  custom)    │ API │  │  Plugins   │  │     │ beliefs   │
