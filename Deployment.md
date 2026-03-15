@@ -26,15 +26,58 @@ Run cortex as an HTTP service for remote access, multi-agent setups, or shared m
   - Artifact Registry (for container images)
 - `gcloud` CLI authenticated
 
-### Deploy
+### Create a server wrapper
 
-The `idapixl-cortex` wrapper provides the HTTP layer:
+cortex-engine is a library. To serve it over HTTP, wrap it in a simple server. Here's a minimal example using Hono:
 
 ```bash
-git clone https://github.com/idapixl/idapixl-cortex.git
-cd idapixl-cortex
-npm install && npm run build
+mkdir my-cortex-server && cd my-cortex-server
+npm init -y
+npm install cortex-engine hono @hono/node-server
 ```
+
+```typescript
+// index.ts
+import { serve } from '@hono/node-server';
+import { Hono } from 'hono';
+import { CortexEngine } from 'cortex-engine';
+
+const app = new Hono();
+const cortex = new CortexEngine({
+  projectId: process.env.GCP_PROJECT_ID!,
+});
+
+// Auth middleware
+app.use('*', async (c, next) => {
+  const token = c.req.header('x-cortex-token');
+  if (token !== process.env.CORTEX_API_TOKEN) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  await next();
+});
+
+// Health check
+app.get('/health', (c) => c.json({ status: 'ok' }));
+
+// Query endpoint
+app.post('/api/query', async (c) => {
+  const { query, limit } = await c.req.json();
+  const results = await cortex.query(query, { limit });
+  return c.json(results);
+});
+
+// Observe endpoint
+app.post('/api/observe', async (c) => {
+  const { content, tags } = await c.req.json();
+  const result = await cortex.observe(content, { tags });
+  return c.json(result);
+});
+
+serve({ fetch: app.fetch, port: 8080 });
+console.log('Cortex server running on :8080');
+```
+
+### Deploy
 
 Set environment variables:
 
@@ -67,16 +110,15 @@ curl https://your-service.run.app/api/query \
 
 ## Self-Hosted (VPS)
 
-Run cortex on any Linux server:
+Same server wrapper as above, just run it directly:
 
 ```bash
-# Clone and build
-git clone https://github.com/idapixl/idapixl-cortex.git
-cd idapixl-cortex && npm install && npm run build
+# Build
+npm install && npm run build
 
 # Set env vars
-cp .env.example .env
-# Edit .env with your values
+export GCP_PROJECT_ID="your-project-id"
+export CORTEX_API_TOKEN="your-secret-token"
 
 # Run with PM2 or systemd
 pm2 start dist/index.js --name cortex
