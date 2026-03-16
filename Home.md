@@ -18,6 +18,7 @@ Welcome to the cortex-engine wiki — the central knowledge base for building wi
 
 - **[[Tool Reference]]** — Complete list of all cortex tools
 - **[[Configuration]]** — Environment variables, Firestore setup, embedding config
+- **[[LLM Providers]]** — Ollama, Gemini, DeepSeek, Hugging Face, OpenRouter, and more
 
 ## Community
 

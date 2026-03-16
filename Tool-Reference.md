@@ -1,8 +1,8 @@
 # Tool Reference
 
-Complete list of tools available in cortex-engine v0.6.0 and official plugins.
+Complete list of tools available in cortex-engine v0.8.0 and official plugins.
 
-## Core Tools (25)
+## Core Tools (26)
 
 ### Write — record knowledge
 
@@ -58,6 +58,7 @@ Complete list of tools available in cortex-engine v0.6.0 and official plugins.
 |------|-------------|
 | `stats` | Memory counts and namespace health |
 | `dream` | Consolidate observations into long-term memories (compress, abstract, prune) |
+| `agent_invoke` | Dispatch a task to a cortex-backed agent using the configured LLM |
 
 ---
 

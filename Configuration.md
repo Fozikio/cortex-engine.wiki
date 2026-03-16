@@ -124,3 +124,17 @@ npx reflex test reflex-rules --event bash_command --command "rm -rf /"
 ```
 
 Add custom rules by creating YAML files in `reflex-rules/`. See the [reflex README](https://github.com/Fozikio/reflex) for the rule format.
+
+## LLM Providers
+
+cortex-engine needs an LLM for cognitive operations (dream, reflection, agent tasks). Configure in `fozikio.json`:
+
+| Provider | Config | Requirements |
+|----------|--------|-------------|
+| `ollama` | Default, local | Ollama + model installed |
+| `gemini` | Google Cloud | GCP project, Vertex AI |
+| `openai` | Universal adapter | Any OpenAI-compatible API key |
+
+The `openai` provider auto-detects your API key and configures the correct base URL for OpenAI, DeepSeek, Hugging Face, OpenRouter, Together AI, Fireworks, and local servers.
+
+See the [LLM Providers](LLM-Providers) page for full configuration details.
