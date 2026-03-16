@@ -2,70 +2,110 @@
 
 ## Prerequisites
 
-- **Node.js** 18+ (20 recommended)
-- **Firestore** — Google Cloud project with Firestore enabled
-- **Embedding provider** — Vertex AI (default), or local via Ollama
+- **Node.js** 20+ (LTS recommended)
 
-## Install
+That's it. No cloud accounts needed for local use.
+
+## Option A: Scaffold a workspace (recommended)
+
+```bash
+npx fozikio init my-agent
+cd my-agent
+```
+
+This creates a complete agent workspace with:
+- `.fozikio/agent.yaml` — identity and cortex configuration
+- `.mcp.json` — ready for Claude Code, Cursor, or any MCP client
+- `CLAUDE.md` — quick reference for Claude Code users
+- `AGENTS.md` — multi-agent roster
+- `.claude/hooks/` — cognitive grounding hooks
+- `.claude/skills/` — cortex query and review skills
+- `reflex-rules/` — safety guardrails (powered by [@fozikio/reflex](https://github.com/Fozikio/reflex))
+
+### Init options
+
+```bash
+npx fozikio init my-agent --store sqlite      # default — local, no cloud needed
+npx fozikio init my-agent --store firestore    # cloud — needs GCP project
+npx fozikio init my-agent --embed built-in     # default — runs in-process
+npx fozikio init my-agent --embed ollama       # local models via Ollama
+npx fozikio init my-agent --embed vertex       # Google Cloud Vertex AI
+npx fozikio init my-agent --obsidian           # add .obsidian/ config
+npx fozikio init --here                        # scaffold into current directory
+```
+
+## Option B: Add to an existing project
 
 ```bash
 npm install cortex-engine
 ```
 
-## Configure Firestore
+Then configure your MCP client — see [[MCP Integration]].
 
-cortex-engine uses Firestore as its persistence layer. You need:
+## Storage backends
+
+### SQLite (default)
+
+Zero config. Creates a `cortex.db` file in your project directory. Works offline. Good for single-agent setups.
+
+### Firestore (cloud)
+
+For remote access, multi-agent setups, or shared memory. Requires:
 
 1. A Google Cloud project with Firestore enabled
-2. A service account key or Application Default Credentials
-
-```bash
-# Option A: Service account key
-export GOOGLE_APPLICATION_CREDENTIALS="/path/to/service-account.json"
-
-# Option B: Application Default Credentials (if running on GCP)
-gcloud auth application-default login
-```
-
-Set your GCP project:
+2. Authentication (service account key or Application Default Credentials)
 
 ```bash
 export GCP_PROJECT_ID="your-project-id"
+
+# Option A: Service account key
+export GOOGLE_APPLICATION_CREDENTIALS="/path/to/service-account.json"
+
+# Option B: Application Default Credentials
+gcloud auth application-default login
 ```
 
-## Configure Embeddings
+## Embedding providers
 
-cortex-engine generates embeddings for semantic search. Default is Vertex AI:
+### Built-in (default)
+
+Runs in-process using `@huggingface/transformers`. No external services needed. Downloads the model on first use (~50MB).
+
+### Ollama (local)
+
+For faster embeddings or custom models. Install [Ollama](https://ollama.com), then:
 
 ```bash
-# Vertex AI (default, requires GCP)
-# Uses your GOOGLE_APPLICATION_CREDENTIALS automatically
-
-# Ollama (local, no cloud needed)
-export EMBED_PROVIDER="ollama"
-export OLLAMA_URL="http://localhost:11434"
-export EMBED_MODEL="nomic-embed-text"
+ollama pull nomic-embed-text
 ```
+
+Configure in `agent.yaml`:
+```yaml
+cortex:
+  default:
+    embed: ollama
+```
+
+### Vertex AI (cloud)
+
+For production deployments on Google Cloud. Uses `text-embedding-004` (768 dimensions). Requires GCP credentials.
 
 ## Verify
 
-```typescript
-import { CortexEngine } from 'cortex-engine';
+Start the MCP server:
 
-const cortex = new CortexEngine({
-  projectId: process.env.GCP_PROJECT_ID,
-});
+```bash
+npx cortex-engine
+```
 
-// Write something
-await cortex.observe('cortex-engine is installed and working');
+Or use the CLI:
 
-// Read it back
-const results = await cortex.query('what do I know?');
-console.log(results);
+```bash
+npx fozikio health
 ```
 
 ## Next Steps
 
-- [[Quick Start]] — Build something with cortex in 5 minutes
-- [[MCP Integration]] — Use cortex as an MCP server with Claude Code or Cursor
+- [[Quick Start]] — Make your first observations in 5 minutes
+- [[MCP Integration]] — Connect cortex to your AI client
 - [[Plugin Authoring]] — Extend cortex with custom tools

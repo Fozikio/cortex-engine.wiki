@@ -10,9 +10,13 @@ cortex-engine runs as an MCP (Model Context Protocol) server, giving any MCP-com
 - **Windsurf**
 - Any client implementing the [MCP specification](https://modelcontextprotocol.io)
 
-## Configuration
+## Quick Setup
 
-### Claude Code
+The fastest path: run `npx fozikio init my-agent` and open the directory in your MCP client. It generates a `.mcp.json` that works immediately.
+
+## Manual Configuration
+
+### Claude Code / Cursor
 
 Add to `.mcp.json` in your project root:
 
@@ -21,11 +25,7 @@ Add to `.mcp.json` in your project root:
   "mcpServers": {
     "cortex": {
       "command": "npx",
-      "args": ["cortex-engine", "--stdio"],
-      "env": {
-        "GCP_PROJECT_ID": "your-project-id",
-        "GOOGLE_APPLICATION_CREDENTIALS": "/path/to/credentials.json"
-      }
+      "args": ["cortex-engine"]
     }
   }
 }
@@ -40,31 +40,37 @@ Add to `claude_desktop_config.json`:
   "mcpServers": {
     "cortex": {
       "command": "npx",
-      "args": ["cortex-engine", "--stdio"],
-      "env": {
-        "GCP_PROJECT_ID": "your-project-id"
-      }
+      "args": ["cortex-engine"]
     }
   }
 }
 ```
 
-### With Plugins
+### With Firestore (cloud storage)
 
 ```json
 {
   "mcpServers": {
     "cortex": {
       "command": "npx",
-      "args": [
-        "cortex-engine", "--stdio",
-        "--plugin", "@fozikio/tools-threads",
-        "--plugin", "@fozikio/tools-journal",
-        "--plugin", "@fozikio/tools-vitals"
-      ],
+      "args": ["cortex-engine"],
       "env": {
-        "GCP_PROJECT_ID": "your-project-id"
+        "GCP_PROJECT_ID": "your-project-id",
+        "GOOGLE_APPLICATION_CREDENTIALS": "/path/to/credentials.json"
       }
+    }
+  }
+}
+```
+
+### Scoped to a specific agent
+
+```json
+{
+  "mcpServers": {
+    "cortex": {
+      "command": "npx",
+      "args": ["cortex-engine", "--agent", "researcher"]
     }
   }
 }
@@ -72,21 +78,39 @@ Add to `claude_desktop_config.json`:
 
 ## Available Tools
 
-Once connected, your agent has access to all registered tools. Core tools include:
+Once connected, your agent has access to 25 core tools:
 
-| Tool | Purpose |
-|------|---------|
-| `observe` | Record a fact or observation |
-| `query` | Semantic search over memories |
-| `recall` | Retrieve specific memories by ID or tag |
-| `believe` | Track a belief with confidence |
-| `contradict` | Challenge an existing belief |
-| `reflect` | Generate higher-order insights |
-| `dream` | Run consolidation (merge, decay, abstract) |
-| `predict` | Make predictions based on accumulated knowledge |
-| `validate` | Check consistency across beliefs |
+| Category | Tools |
+|----------|-------|
+| **Write** | `observe`, `wonder`, `speculate`, `believe`, `reflect`, `digest` |
+| **Read** | `query`, `recall`, `predict`, `validate`, `neighbors`, `wander` |
+| **Threads** | `thread_create`, `thread_update`, `thread_resolve`, `threads_list` |
+| **Ops** | `ops_append`, `ops_query`, `ops_update` |
+| **Identity** | `evolve`, `evolution_list`, `journal_write`, `journal_read` |
+| **System** | `stats`, `dream` |
 
-See [[Tool Reference]] for the complete list including plugin tools.
+Plugins add more tools automatically when installed. See [[Tool Reference]] for details.
+
+## Plugins
+
+Install plugins and cortex auto-discovers them:
+
+```bash
+npm install @fozikio/tools-threads @fozikio/tools-journal @fozikio/tools-vitals
+```
+
+No config changes needed. Restart your MCP client and the new tools appear.
+
+Available plugins:
+- `@fozikio/tools-threads` — thought threads
+- `@fozikio/tools-journal` — session journaling
+- `@fozikio/tools-content` — content pipeline
+- `@fozikio/tools-evolution` — identity evolution
+- `@fozikio/tools-social` — social cognition
+- `@fozikio/tools-graph` — graph analysis
+- `@fozikio/tools-maintenance` — memory maintenance
+- `@fozikio/tools-vitals` — health metrics
+- `@fozikio/tools-reasoning` — cognitive reasoning
 
 ## Remote Cortex (Cloud Run)
 
@@ -106,4 +130,4 @@ Instead of running cortex locally, you can connect to a hosted instance:
 }
 ```
 
-See [[Deployment]] for setting up your own Cloud Run instance.
+See [[Deployment]] for setting up your own hosted instance.

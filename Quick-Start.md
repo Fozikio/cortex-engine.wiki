@@ -2,38 +2,35 @@
 
 Get cortex-engine running and make your first observations in 5 minutes.
 
-## As an MCP Server
-
-The fastest way to use cortex is as an MCP server with Claude Code, Cursor, or any MCP-compatible client.
-
-### 1. Install
+## 1. Create a workspace
 
 ```bash
-npm install -g cortex-engine
+npx fozikio init my-agent
+cd my-agent
 ```
 
-### 2. Configure your MCP client
+This scaffolds everything: config, hooks, skills, safety rules, and MCP integration.
 
-Add to your MCP config (e.g., `.mcp.json` for Claude Code):
+## 2. Connect your AI client
+
+The init command creates a `.mcp.json` that works with Claude Code, Cursor, and other MCP clients:
 
 ```json
 {
   "mcpServers": {
     "cortex": {
       "command": "npx",
-      "args": ["cortex-engine", "--stdio"],
-      "env": {
-        "GCP_PROJECT_ID": "your-project-id",
-        "GOOGLE_APPLICATION_CREDENTIALS": "/path/to/credentials.json"
-      }
+      "args": ["cortex-engine"]
     }
   }
 }
 ```
 
-### 3. Start using it
+Open your project in Claude Code or Cursor. Cortex tools are available immediately.
 
-Your AI agent now has access to cortex tools:
+## 3. Start using it
+
+Your agent now has 25 cognitive tools. Try these:
 
 ```
 > observe("I prefer TypeScript over JavaScript for backend work")
@@ -42,58 +39,65 @@ Your AI agent now has access to cortex tools:
 > believe("Hono is better than Express for serverless", 0.8)
 ```
 
-## As a Library
+## 4. Add plugins (optional)
 
-```typescript
-import { CortexEngine } from 'cortex-engine';
-
-const cortex = new CortexEngine({
-  projectId: 'your-project-id',
-});
-
-// Observe facts
-await cortex.observe('Users prefer dark mode');
-await cortex.observe('The app uses React 19');
-
-// Query with semantic search
-const results = await cortex.query('what do users prefer?');
-
-// Track beliefs with confidence
-await cortex.believe('Dark mode increases retention', 0.7);
-
-// Reflect — generates higher-order insights
-await cortex.reflect('What patterns am I seeing in user behavior?');
-```
-
-## With Plugins
-
-Plugins add specialized tools to cortex:
+Plugins add more tools. Install them and cortex auto-discovers them:
 
 ```bash
 npm install @fozikio/tools-threads @fozikio/tools-journal
 ```
 
-```typescript
-import { CortexEngine } from 'cortex-engine';
-import { threadsPlugin } from '@fozikio/tools-threads';
-import { journalPlugin } from '@fozikio/tools-journal';
+Now your agent also has `thread_create`, `thread_update`, `journal_write`, and more.
 
-const cortex = new CortexEngine({
-  projectId: 'your-project-id',
-  plugins: [threadsPlugin, journalPlugin],
-});
+## 5. Check your safety rules
 
-// Now you have thread and journal tools available
-await cortex.threadCreate('Refactoring the auth system', {
-  status: 'active',
-  context: 'Moving from JWT to session-based auth',
-});
+Your workspace includes [reflex](https://github.com/Fozikio/reflex) safety rules. Validate them:
 
-await cortex.journalWrite('Decided to use session-based auth because...');
+```bash
+npx reflex validate reflex-rules
+npx reflex list reflex-rules
+```
+
+Test a rule:
+
+```bash
+npx reflex test reflex-rules --event bash_command --command "rm -rf /"
+# → BLOCKED by destructive-commands rule
+```
+
+## What happens under the hood
+
+- **Storage:** SQLite by default (zero config). Switch to Firestore for cloud deployments.
+- **Embeddings:** Built-in transformer model (runs in-process). Switch to Ollama or Vertex AI for faster/custom embeddings.
+- **Memory:** Observations are embedded and stored. Queries use cosine similarity for semantic search.
+- **FSRS:** Memories have strength that changes based on access patterns. Unused memories fade. Frequently accessed memories strengthen.
+- **Dream:** Periodic consolidation merges related observations, generates abstractions, and decays stale memories.
+
+## Multi-agent
+
+```bash
+npx fozikio agent add researcher --description "Research agent"
+npx fozikio agent add trader --description "Trading signals"
+npx fozikio agent generate-mcp
+```
+
+Each agent gets its own namespace with isolated memory. See [[Architecture]] for details.
+
+## CLI commands
+
+```bash
+npx fozikio init <name>     # scaffold a workspace
+npx fozikio health           # cortex health report
+npx fozikio vitals           # behavioral metrics
+npx fozikio anomalies        # detect unusual sessions
+npx fozikio report           # weekly quality report
+npx fozikio maintain fix     # repair data issues
+npx fozikio agent list       # list registered agents
 ```
 
 ## Next Steps
 
-- [[Architecture]] — Understand how cortex stores and retrieves memories
-- [[Tool Reference]] — See every tool available
+- [[Architecture]] — How cortex stores and retrieves memories
+- [[Tool Reference]] — Every tool available
 - [[Plugin Authoring]] — Build your own plugin
+- [[Deployment]] — Cloud Run, VPS, and other hosting options

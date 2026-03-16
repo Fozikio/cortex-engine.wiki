@@ -1,35 +1,76 @@
 # Configuration
 
-## Environment Variables
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `GCP_PROJECT_ID` | Yes | — | Google Cloud project with Firestore |
-| `GOOGLE_APPLICATION_CREDENTIALS` | Yes* | — | Path to service account JSON (*not needed on GCP) |
-| `CORTEX_API_TOKEN` | For hosted | — | Auth token for HTTP API |
-| `EMBED_PROVIDER` | No | `vertex` | Embedding provider: `vertex` or `ollama` |
-| `EMBED_MODEL` | No | `text-embedding-004` | Embedding model name |
-| `OLLAMA_URL` | If ollama | `http://localhost:11434` | Ollama server URL |
-
 ## agent.yaml
 
-The agent manifest file declares identity and connections:
+The agent manifest file declares identity and connections. Created by `npx fozikio init`:
 
 ```yaml
 agent:
-  name: MyAgent
+  name: my-agent
   version: "1.0"
 
+identity:
+  profile: mind/profile.md
+  session_state: state/session-state.md
+
+agents: {}
+
 cortex:
-  self:
-    url: https://my-cortex.run.app    # or omit for local
-    auth: CORTEX_API_TOKEN             # env var name
+  default:
+    store: sqlite         # sqlite (default) or firestore
+    embed: built-in       # built-in, ollama, vertex, or openai
     primary: true
 
 credentials:
   dir: credentials/
-  manifest: credentials/credentials.yaml
   encryption: none
+```
+
+### Storage backends
+
+| Backend | Config | When to use |
+|---------|--------|-------------|
+| `sqlite` | Default, zero config | Local development, single-agent |
+| `firestore` | Needs GCP project | Cloud deployments, multi-agent, shared memory |
+
+### Embedding providers
+
+| Provider | Config | Speed | Requirements |
+|----------|--------|-------|-------------|
+| `built-in` | Default | ~200ms/embed | None (downloads model on first use) |
+| `ollama` | Local server | ~50ms/embed | Ollama + `nomic-embed-text` |
+| `vertex` | Google Cloud | ~100ms/embed | GCP project, credentials |
+| `openai` | OpenAI API | ~100ms/embed | API key |
+
+## Environment Variables
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `GCP_PROJECT_ID` | If firestore | — | Google Cloud project ID |
+| `GOOGLE_APPLICATION_CREDENTIALS` | If firestore/vertex | — | Path to service account JSON |
+| `CORTEX_API_TOKEN` | If hosted | — | Auth token for HTTP API |
+| `OLLAMA_URL` | If ollama | `http://localhost:11434` | Ollama server URL |
+
+## Multi-Agent
+
+Register agents with isolated namespaces:
+
+```bash
+npx fozikio agent add researcher --description "Research agent"
+npx fozikio agent add trader --description "Trading signals"
+npx fozikio agent generate-mcp    # writes .mcp.json with scoped servers
+```
+
+Or configure manually in `agent.yaml`:
+
+```yaml
+agents:
+  researcher:
+    description: "Research agent"
+    namespace: researcher
+  trader:
+    description: "Trading signals"
+    namespace: trader
 ```
 
 ## Firestore Setup
@@ -40,7 +81,7 @@ cortex-engine auto-creates collections on first use. No manual setup needed.
 
 ### Indexes
 
-For optimal query performance, create these composite indexes:
+For optimal query performance with Firestore, create these composite indexes:
 
 ```
 Collection: memories
@@ -55,7 +96,7 @@ Collection: threads_v2
 
 ### Security Rules
 
-For production, lock down Firestore to only allow service account access:
+For production, lock down Firestore to service account access only:
 
 ```javascript
 rules_version = '2';
@@ -68,18 +109,18 @@ service cloud.firestore {
 }
 ```
 
-## Plugin Configuration
+## Safety Rules (Reflex)
 
-Plugins are registered at initialization:
+cortex-engine ships with [@fozikio/reflex](https://github.com/Fozikio/reflex) for safety guardrails. Rules are installed to `reflex-rules/` during init.
 
-```typescript
-import { CortexEngine } from 'cortex-engine';
-import { threadsPlugin } from '@fozikio/tools-threads';
-
-const cortex = new CortexEngine({
-  projectId: process.env.GCP_PROJECT_ID,
-  plugins: [threadsPlugin],
-});
+Validate rules:
+```bash
+npx reflex validate reflex-rules
 ```
 
-No additional configuration needed — plugins use the cortex instance's Firestore connection.
+Test rules:
+```bash
+npx reflex test reflex-rules --event bash_command --command "rm -rf /"
+```
+
+Add custom rules by creating YAML files in `reflex-rules/`. See the [reflex README](https://github.com/Fozikio/reflex) for the rule format.

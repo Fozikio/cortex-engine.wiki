@@ -2,18 +2,21 @@
 
 ## Overview
 
-cortex-engine is a cognitive memory layer for AI agents. It sits between your agent and a Firestore database, providing semantic memory operations — not just CRUD, but observe, query, believe, reflect, dream.
+cortex-engine is a cognitive memory layer for AI agents. It sits between your agent and a persistence layer (SQLite or Firestore), providing semantic memory operations — not just CRUD, but observe, query, believe, reflect, dream.
 
 ```
-┌─────────────┐     ┌──────────────────┐     ┌───────────┐
-│  AI Agent   │ ──▶ │  cortex-engine   │───▶│ Firestore │
-│ (Claude,    │ MCP │                  │     │           │
-│  Cursor,    │ or  │  ┌────────────┐  │     │ memories  │
-│  custom)    │ API │  │  Plugins   │  │     │ beliefs   │
-└─────────────┘     │  └────────────┘  │     │ threads   │
-                    │  ┌────────────┐  │     │ journals  │
-                    │  │ Embeddings │  │     │ ops logs  │
-                    │  └────────────┘  │     └───────────┘
+┌─────────────┐     ┌──────────────────┐     ┌───────────────┐
+│  AI Agent   │ ──▶ │  cortex-engine   │───▶│ SQLite (local)│
+│ (Claude,    │ MCP │                  │     │  — or —       │
+│  Cursor,    │ or  │  ┌────────────┐  │     │ Firestore     │
+│  custom)    │ API │  │  Plugins   │  │     │ (cloud)       │
+└─────────────┘     │  └────────────┘  │     ├───────────────┤
+                    │  ┌────────────┐  │     │ memories      │
+                    │  │ Embeddings │  │     │ beliefs       │
+                    │  └────────────┘  │     │ threads       │
+                    │  ┌────────────┐  │     │ journals      │
+                    │  │  Reflex    │  │     │ ops logs      │
+                    │  └────────────┘  │     └───────────────┘
                     └──────────────────┘
 ```
 
