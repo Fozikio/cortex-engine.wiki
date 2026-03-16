@@ -19,7 +19,7 @@ This creates a complete agent workspace with:
 - `CLAUDE.md` — quick reference for Claude Code users
 - `AGENTS.md` — multi-agent roster
 - `.claude/hooks/` — cognitive grounding hooks
-- `.claude/skills/` — cortex query and review skills
+- `.claude/skills/` — cortex memory skill
 - `reflex-rules/` — safety guardrails (powered by [@fozikio/reflex](https://github.com/Fozikio/reflex))
 
 ### Init options
@@ -37,7 +37,7 @@ npx fozikio init --here                        # scaffold into current directory
 ## Option B: Add to an existing project
 
 ```bash
-npm install cortex-engine
+npm install cortex-engine@0.6.0
 ```
 
 Then configure your MCP client — see [[MCP Integration]].
@@ -69,7 +69,7 @@ gcloud auth application-default login
 
 ### Built-in (default)
 
-Runs in-process using `@huggingface/transformers`. No external services needed. Downloads the model on first use (~50MB).
+Runs in-process using `@huggingface/transformers` (all-MiniLM-L6-v2, 384 dimensions). No external services needed. Downloads the model on first use (~23MB) with progress feedback. Cached for future starts.
 
 ### Ollama (local)
 
@@ -95,10 +95,10 @@ For production deployments on Google Cloud. Uses `text-embedding-004` (768 dimen
 Start the MCP server:
 
 ```bash
-npx cortex-engine
+npx fozikio serve
 ```
 
-Or use the CLI:
+Or check health:
 
 ```bash
 npx fozikio health

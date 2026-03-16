@@ -16,7 +16,7 @@ The fastest path: run `npx fozikio init my-agent` and open the directory in your
 
 ## Manual Configuration
 
-### Claude Code / Cursor
+### Claude Code / Cursor (macOS/Linux)
 
 Add to `.mcp.json` in your project root:
 
@@ -25,22 +25,39 @@ Add to `.mcp.json` in your project root:
   "mcpServers": {
     "cortex": {
       "command": "npx",
-      "args": ["cortex-engine"]
+      "args": ["-y", "cortex-engine@0.6.0"]
     }
   }
 }
 ```
 
+### Claude Code / Cursor (Windows)
+
+Windows requires the `cmd /c` wrapper to avoid `spawn npx ENOENT` errors:
+
+```json
+{
+  "mcpServers": {
+    "cortex": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "cortex-engine@0.6.0"]
+    }
+  }
+}
+```
+
+> **Note:** `fozikio init` generates the correct config for your platform automatically.
+
 ### Claude Desktop
 
-Add to `claude_desktop_config.json`:
+Add to `claude_desktop_config.json` (same platform rules as above):
 
 ```json
 {
   "mcpServers": {
     "cortex": {
       "command": "npx",
-      "args": ["cortex-engine"]
+      "args": ["-y", "cortex-engine@0.6.0"]
     }
   }
 }

@@ -1,52 +1,73 @@
 # Tool Reference
 
-Complete list of tools available in cortex-engine and official plugins.
+Complete list of tools available in cortex-engine v0.6.0 and official plugins.
 
-## Core Tools
+## Core Tools (25)
 
-### Read Tools
+### Write — record knowledge
 
-| Tool | Description | Key Parameters |
-|------|-------------|----------------|
-| `query` | Semantic search over memories | `query`, `limit`, `tags` |
-| `recall` | Retrieve by ID, tag, or recent | `id`, `tags`, `limit` |
-| `retrieve` | Full retrieval with ranking | `query`, `strategy` |
-| `neighbors` | Find related memories | `id`, `depth` |
-| `wander` | Random exploration of memory graph | `seed` |
-| `surface` | Surface memories by access pattern | `strategy` |
-| `predict` | Make predictions from accumulated knowledge | `question` |
-| `validate` | Check consistency of beliefs | `scope` |
-| `stats` | Memory graph statistics | — |
-
-### Write Tools
-
-| Tool | Description | Key Parameters |
-|------|-------------|----------------|
-| `observe` | Record a fact | `content`, `tags`, `source` |
-| `believe` | Track a belief with confidence | `content`, `confidence` |
-| `contradict` | Challenge a belief | `belief_id`, `evidence` |
-| `reflect` | Generate higher-order insight | `prompt` |
-| `abstract` | Create abstraction from cluster | `memory_ids` |
-| `link` | Create explicit connection | `from_id`, `to_id`, `type` |
-| `forget` | Remove a memory | `id` |
-| `notice` | Record something noteworthy | `content` |
-
-### System Tools
-
-| Tool | Description |
+| Tool | What it does |
 |------|-------------|
-| `dream` | Run consolidation cycle |
-| `sleep_pressure` | Check consolidation need |
-| `consolidation_status` | Status of last dream |
-| `graph_report` | Structural analysis |
+| `observe` | Record a fact — something learned, confirmed, or noticed |
+| `wonder` | Record an open question or curiosity (stored separately from facts) |
+| `speculate` | Record a hypothesis or untested idea |
+| `believe` | Update what you believe about an existing concept |
+| `reflect` | Synthesize what you know about a topic into a grounded reflection |
+| `digest` | Ingest a document — extracts facts and generates reflections |
+
+### Read — retrieve knowledge
+
+| Tool | What it does |
+|------|-------------|
+| `query` | Semantic search over memories (spreading activation, not just cosine similarity) |
+| `recall` | List recent observations chronologically |
+| `predict` | Anticipate what memories might be relevant next |
+| `validate` | Confirm or deny a prediction — strengthens or weakens the memory |
+| `neighbors` | Explore memories connected to a specific concept |
+| `wander` | Random walk through the memory graph for serendipitous discovery |
+
+### Threads — ongoing work
+
+| Tool | What it does |
+|------|-------------|
+| `thread_create` | Start tracking an ongoing question, project, or exploration |
+| `thread_update` | Add progress, change status, link related memories |
+| `thread_resolve` | Close a thread with a resolution |
+| `threads_list` | See open threads (check at session start) |
+
+### Ops — session tracking
+
+| Tool | What it does |
+|------|-------------|
+| `ops_append` | Log a session breadcrumb, milestone, or decision |
+| `ops_query` | Search the operational log |
+| `ops_update` | Update an ops entry status or content |
+
+### Identity
+
+| Tool | What it does |
+|------|-------------|
+| `evolve` | Propose a change to values, preferences, or patterns |
+| `evolution_list` | View pending or applied identity proposals |
+| `journal_write` | Write a daily reflective entry |
+| `journal_read` | Read past journal entries |
+
+### System
+
+| Tool | What it does |
+|------|-------------|
+| `stats` | Memory counts and namespace health |
+| `dream` | Consolidate observations into long-term memories (compress, abstract, prune) |
 
 ---
 
 ## Plugin Tools
 
+Install any plugin and cortex auto-discovers the new tools. No config changes needed.
+
 ### @fozikio/tools-threads
 
-| Tool | Description |
+| Tool | What it does |
 |------|-------------|
 | `thread_create` | Start a new thought thread |
 | `thread_update` | Add to or modify a thread |
@@ -55,14 +76,14 @@ Complete list of tools available in cortex-engine and official plugins.
 
 ### @fozikio/tools-journal
 
-| Tool | Description |
+| Tool | What it does |
 |------|-------------|
 | `journal_write` | Write a session reflection |
 | `journal_read` | Read past journal entries |
 
 ### @fozikio/tools-content
 
-| Tool | Description |
+| Tool | What it does |
 |------|-------------|
 | `content_create` | Create content pipeline item |
 | `content_list` | List content items |
@@ -70,47 +91,70 @@ Complete list of tools available in cortex-engine and official plugins.
 
 ### @fozikio/tools-evolution
 
-| Tool | Description |
+| Tool | What it does |
 |------|-------------|
 | `evolve` | Propose identity change |
 | `evolution_list` | List past evolutions |
 
 ### @fozikio/tools-social
 
-| Tool | Description |
+| Tool | What it does |
 |------|-------------|
 | `social_read` | Read social post history |
 | `social_update` | Update social tracking |
 
 ### @fozikio/tools-graph
 
-| Tool | Description |
+| Tool | What it does |
 |------|-------------|
-| `suggest_links` | Find potential connections |
+| `suggest_links` | Find potential connections between memories |
 | `suggest_tags` | Recommend tags for content |
 | `find_duplicates` | Detect duplicate memories |
-| `query_explain` | Explain retrieval results |
+| `query_explain` | Explain retrieval results with per-result relevance |
 
 ### @fozikio/tools-maintenance
 
-| Tool | Description |
+| Tool | What it does |
 |------|-------------|
 | `retrieval_audit` | Analyze retrieval quality |
 | `resolve` | Resolve conflicting memories |
 
 ### @fozikio/tools-vitals
 
-| Tool | Description |
+| Tool | What it does |
 |------|-------------|
-| `vitals_get` | Read agent vitals |
+| `vitals_get` | Read agent vitals (curiosity, confidence, etc.) |
 | `vitals_set` | Update agent vitals |
 
 ### @fozikio/tools-reasoning
 
-| Tool | Description |
+| Tool | What it does |
 |------|-------------|
 | `intention` | Declare intent before action |
-| `wonder` | Open-ended curiosity |
-| `observe` | Structured observation |
-| `believe` | Enhanced belief tracking |
-| `speculate` | Exploratory reasoning |
+| `notice` | Record something noteworthy |
+| `contradict` | Detect contradictions between statements using NLI |
+| `abstract` | Create abstraction from a cluster of related memories |
+| `surface` | Get memories due for review (FSRS scheduling) |
+
+---
+
+## CLI Commands
+
+These are available via `npx fozikio <command>`, not through MCP:
+
+```bash
+fozikio init <name>         # scaffold a workspace
+fozikio serve                # start the MCP server
+fozikio config               # view or edit configuration
+fozikio health               # memory health report
+fozikio vitals               # behavioral vitals and prediction error
+fozikio wander               # walk through the memory graph
+fozikio anomalies            # detect anomalous sessions
+fozikio report               # weekly quality report
+fozikio maintain fix         # scan and repair data issues
+fozikio maintain re-embed    # re-embed memories with current provider
+fozikio digest <file>        # process documents through cortex
+fozikio agent add <name>     # register a new agent
+fozikio agent list            # list registered agents
+fozikio agent generate-mcp   # write multi-agent .mcp.json
+```

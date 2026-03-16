@@ -5,6 +5,7 @@ Get cortex-engine running and make your first observations in 5 minutes.
 ## 1. Create a workspace
 
 ```bash
+npm install cortex-engine@0.6.0
 npx fozikio init my-agent
 cd my-agent
 ```
@@ -13,24 +14,13 @@ This scaffolds everything: config, hooks, skills, safety rules, and MCP integrat
 
 ## 2. Connect your AI client
 
-The init command creates a `.mcp.json` that works with Claude Code, Cursor, and other MCP clients:
-
-```json
-{
-  "mcpServers": {
-    "cortex": {
-      "command": "npx",
-      "args": ["cortex-engine"]
-    }
-  }
-}
-```
+The init command creates a `.mcp.json` that works with Claude Code, Cursor, and other MCP clients. It's **version-pinned** and **platform-aware** — on Windows it automatically adds the `cmd /c` wrapper to prevent `spawn npx ENOENT` errors.
 
 Open your project in Claude Code or Cursor. Cortex tools are available immediately.
 
 ## 3. Start using it
 
-Your agent now has 25 cognitive tools. Try these:
+Your agent now has **25 cognitive tools**. Try these:
 
 ```
 > observe("I prefer TypeScript over JavaScript for backend work")
@@ -86,13 +76,16 @@ Each agent gets its own namespace with isolated memory. See [[Architecture]] for
 ## CLI commands
 
 ```bash
-npx fozikio init <name>     # scaffold a workspace
-npx fozikio health           # cortex health report
-npx fozikio vitals           # behavioral metrics
-npx fozikio anomalies        # detect unusual sessions
-npx fozikio report           # weekly quality report
-npx fozikio maintain fix     # repair data issues
-npx fozikio agent list       # list registered agents
+npx fozikio init <name>         # scaffold a workspace
+npx fozikio serve                # start the MCP server
+npx fozikio health               # cortex health report
+npx fozikio vitals               # behavioral metrics
+npx fozikio wander               # walk through the memory graph
+npx fozikio wander --from "auth" # seeded walk from a topic
+npx fozikio anomalies            # detect unusual sessions
+npx fozikio report               # weekly quality report
+npx fozikio maintain fix         # repair data issues
+npx fozikio agent list           # list registered agents
 ```
 
 ## Next Steps
