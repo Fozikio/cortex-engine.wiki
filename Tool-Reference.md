@@ -1,8 +1,8 @@
 # Tool Reference
 
-Complete list of tools available in cortex-engine v0.9.0 and official plugins.
+Complete list of tools available in cortex-engine. As of v1.0.0, all plugins are built into core — 57 tools total, no separate installs needed. v1.1.0 adds security hardening, variable TTL for ops, and expanded ops schema.
 
-## Core Tools (27)
+## Core Tools (57 — all built-in since v1.0.0)
 
 ### Write — record knowledge
 

@@ -1,6 +1,6 @@
 # Cognitive Architecture
 
-cortex-engine v0.9.0 implements a neuroscience-grounded cognitive architecture. The mechanisms below aren't biological metaphors — they implement the same mathematics that biological memory systems use, converging because the optimization problem is identical: retain useful information under finite storage with noisy input.
+cortex-engine implements a neuroscience-grounded cognitive architecture. The mechanisms below aren't biological metaphors — they implement the same mathematics that biological memory systems use, converging because the optimization problem is identical: retain useful information under finite storage with noisy input.
 
 ## Prediction Error — Two Channels
 
@@ -13,7 +13,7 @@ When a new observation arrives, cortex computes `1 - max_similarity` against exi
 - PE 0.15-0.50 → link as related
 - PE > 0.50 → SURPRISE signal, candidate for new memory
 
-### Forward PE (VTA/Dopamine analog) — v0.9.0
+### Forward PE (VTA/Dopamine analog)
 The `goal_set` tool creates desired future states. Forward PE measures the gap between current beliefs and goal states: `1 - nearest_belief_score`. This value signal biases:
 - **Consolidation** — goal-relevant observations get priority processing
 - **Exploration** — wander walks toward goal-adjacent memories
