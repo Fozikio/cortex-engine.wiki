@@ -5,7 +5,7 @@ Get cortex-engine running and make your first observations in 5 minutes.
 ## 1. Create a workspace
 
 ```bash
-npm install cortex-engine@0.6.0
+npm install @fozikio/cortex-engine
 npx fozikio init my-agent
 cd my-agent
 ```
@@ -20,7 +20,7 @@ Open your project in Claude Code or Cursor. Cortex tools are available immediate
 
 ## 3. Start using it
 
-Your agent now has **25 cognitive tools**. Try these:
+Your agent now has **59 cognitive tools**. Try these:
 
 ```
 > observe("I prefer TypeScript over JavaScript for backend work")
@@ -29,15 +29,18 @@ Your agent now has **25 cognitive tools**. Try these:
 > believe("Hono is better than Express for serverless", 0.8)
 ```
 
-## 4. Add plugins (optional)
+## 4. Enable more tools (optional)
 
-Plugins add more tools. Install them and cortex auto-discovers them:
+All 59 tools ship inside the engine — there is nothing extra to install. A 12-tool core set is active by default; enable the rest per-namespace in your config.
 
 ```bash
-npm install @fozikio/tools-threads @fozikio/tools-journal
+npx fozikio tools     # list every tool by category
+npx fozikio config    # view or edit which tools are active
 ```
 
-Now your agent also has `thread_create`, `thread_update`, `journal_write`, and more.
+That's how you get `thread_create`, `journal_write`, `dream`, and the rest.
+
+> The old `@fozikio/tools-*` npm packages are **deprecated** — they were absorbed into core at v1.0.0. Don't install them.
 
 ## 5. Check your safety rules
 

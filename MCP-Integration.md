@@ -25,7 +25,7 @@ Add to `.mcp.json` in your project root:
   "mcpServers": {
     "cortex": {
       "command": "npx",
-      "args": ["-y", "cortex-engine@0.6.0"]
+      "args": ["-y", "@fozikio/cortex-engine@1.3.0"]
     }
   }
 }
@@ -40,7 +40,7 @@ Windows requires the `cmd /c` wrapper to avoid `spawn npx ENOENT` errors:
   "mcpServers": {
     "cortex": {
       "command": "cmd",
-      "args": ["/c", "npx", "-y", "cortex-engine@0.6.0"]
+      "args": ["/c", "npx", "-y", "@fozikio/cortex-engine@1.3.0"]
     }
   }
 }
@@ -57,7 +57,7 @@ Add to `claude_desktop_config.json` (same platform rules as above):
   "mcpServers": {
     "cortex": {
       "command": "npx",
-      "args": ["-y", "cortex-engine@0.6.0"]
+      "args": ["-y", "@fozikio/cortex-engine@1.3.0"]
     }
   }
 }
@@ -95,39 +95,33 @@ Add to `claude_desktop_config.json` (same platform rules as above):
 
 ## Available Tools
 
-Once connected, your agent has access to 25 core tools:
+The engine ships **59 cognitive tools**. Twelve are active by default — the rest are enabled per-namespace via config.
+
+**Default core set (12):**
 
 | Category | Tools |
 |----------|-------|
-| **Write** | `observe`, `wonder`, `speculate`, `believe`, `reflect`, `digest` |
-| **Read** | `query`, `recall`, `predict`, `validate`, `neighbors`, `wander` |
-| **Threads** | `thread_create`, `thread_update`, `thread_resolve`, `threads_list` |
+| **Write** | `observe`, `wonder`, `speculate` |
+| **Read** | `context`, `query`, `recall`, `neighbors` |
 | **Ops** | `ops_append`, `ops_query`, `ops_update` |
-| **Identity** | `evolve`, `evolution_list`, `journal_write`, `journal_read` |
-| **System** | `stats`, `dream` |
+| **System** | `stats`, `feedback` |
 
-Plugins add more tools automatically when installed. See [[Tool Reference]] for details.
+**Commonly enabled next:** `believe`, `reflect`, `digest`, `predict`, `validate`, `wander`, `dream`, `thread_create`, `thread_update`, `thread_resolve`, `threads_list`, `journal_write`, `journal_read`, `evolve`, `evolution_list`.
 
-## Plugins
+See [[Tool Reference]] for all 59 by category.
 
-Install plugins and cortex auto-discovers them:
+## Enabling the rest of the tools
+
+Nothing to install — all 59 cognitive tools ship inside cortex-engine as of v1.0.0. Only the core set is active by default; the remaining categories (threads, journal, content, social, graph, maintenance, vitals, consolidation, beliefs, agents) are enabled per-namespace in your config:
 
 ```bash
-npm install @fozikio/tools-threads @fozikio/tools-journal @fozikio/tools-vitals
+npx fozikio tools     # list every tool by category
+npx fozikio config    # view or edit which tools are active
 ```
 
-No config changes needed. Restart your MCP client and the new tools appear.
+Restart your MCP client after changing the active set and the new tools appear.
 
-Available plugins:
-- `@fozikio/tools-threads` — thought threads
-- `@fozikio/tools-journal` — session journaling
-- `@fozikio/tools-content` — content pipeline
-- `@fozikio/tools-evolution` — identity evolution
-- `@fozikio/tools-social` — social cognition
-- `@fozikio/tools-graph` — graph analysis
-- `@fozikio/tools-maintenance` — memory maintenance
-- `@fozikio/tools-vitals` — health metrics
-- `@fozikio/tools-reasoning` — cognitive reasoning
+> The `@fozikio/tools-*` npm packages are **deprecated**. They were absorbed into core at v1.0.0 and are frozen on npm — installing them adds nothing. Third-party plugin authoring is still supported; see [[Plugin Authoring]].
 
 ## Remote Cortex (Cloud Run)
 

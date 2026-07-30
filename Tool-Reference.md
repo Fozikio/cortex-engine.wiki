@@ -1,162 +1,157 @@
 # Tool Reference
 
-Complete list of tools available in cortex-engine. As of v1.0.0, all plugins are built into core — 57 tools total, no separate installs needed. v1.1.0 adds security hardening, variable TTL for ops, and expanded ops schema.
+Complete list of tools available in cortex-engine. As of v1.0.0, all cognitive tools are built into core — **59 tools total**, no separate installs needed.
 
-## Core Tools (57 — all built-in since v1.0.0)
+> The `@fozikio/tools-*` npm packages are **deprecated**. They were absorbed into the engine at v1.0.0 and are no longer maintained — do not install them. See [FAQ](FAQ) for details.
 
-### Write — record knowledge
+Tools are grouped by the engine's own category taxonomy. Only a 12-tool core set (`context`, `query`, `recall`, `neighbors`, `observe`, `wonder`, `speculate`, `feedback`, `stats`, `ops_append`, `ops_query`, `ops_update`) is active by default; the rest are enabled per-namespace via configuration.
 
-| Tool | What it does |
-|------|-------------|
-| `observe` | Record a fact — something learned, confirmed, or noticed |
-| `wonder` | Record an open question or curiosity (stored separately from facts) |
-| `speculate` | Record a hypothesis or untested idea |
-| `believe` | Update what you believe about an existing concept |
-| `reflect` | Synthesize what you know about a topic into a grounded reflection |
-| `digest` | Ingest a document — extracts facts and generates reflections |
-
-### Read — retrieve knowledge
+## memory (11)
 
 | Tool | What it does |
 |------|-------------|
-| `query` | Semantic search over memories (spreading activation, not just cosine similarity) |
-| `recall` | List recent observations chronologically |
-| `predict` | Anticipate what memories might be relevant next |
-| `validate` | Confirm or deny a prediction — strengthens or weakens the memory |
-| `neighbors` | Explore memories connected to a specific concept |
-| `wander` | Random walk through the memory graph for serendipitous discovery |
+| `context` | Tiered memory loader: L0 (top-3 names, ~100 tokens), L1 (semantic top-15 + graph edges, ~2k tokens), L2 (multi-anchor full recall) |
+| `query` | Returns memories ranked by semantic similarity, with HyDE expansion, graph spread activation, and FSRS retrievability weighting |
+| `feedback` | Records whether a retrieved memory was helpful, adjusting confidence asymmetrically (+0.05 helpful / -0.10 unhelpful) |
+| `observe` | Records a declarative observation — duplicates merge; high-novelty entries can become memories immediately, others queue for dream |
+| `wonder` | Records an open question as an interrogative observation, kept separate from factual memories |
+| `speculate` | Records a hypothesis as a speculative observation, excluded from default query results until validated |
+| `recall` | Returns recent observations chronologically within a time window, optionally filtered by content_type |
+| `neighbors` | Returns memories linked to a seed memory via graph edges, with relation type, weight, and evidence |
+| `query_cross` | Returns memories from sibling namespaces that opt into cross-reads. Read-only |
+| `federated_query` | Returns memories aggregated from peer cortex instances discovered via the sigil registry |
+| `retrieve` | Fetches a single memory by id, or runs a plain semantic search if given text |
 
-### Threads — ongoing work
-
-| Tool | What it does |
-|------|-------------|
-| `thread_create` | Start tracking an ongoing question, project, or exploration |
-| `thread_update` | Add progress, change status, link related memories |
-| `thread_resolve` | Close a thread with a resolution |
-| `threads_list` | See open threads (check at session start) |
-
-### Ops — session tracking
+## meta (8)
 
 | Tool | What it does |
 |------|-------------|
-| `ops_append` | Log a session breadcrumb, milestone, or decision |
-| `ops_query` | Search the operational log |
-| `ops_update` | Update an ops entry status or content |
+| `stats` | Counts and metadata for a namespace — total memories, unprocessed observations, active tools |
+| `predict` | Returns memories likely to be relevant next, derived from recent observations |
+| `reflect` | Returns a reflection on a topic grounded in related memories; also stored as a new observation |
+| `surface` | Returns unresolved cognitive signals — contradictions, tensions, gaps |
+| `intention` | Prospective-memory reminders that surface when a trigger fires (set / list / fire / cancel) |
+| `notice` | Stores an observation without embedding for low-latency logging — embedded later in batch |
+| `resolve` | Marks an open signal resolved with an optional note |
+| `query_explain` | Query results plus a one-sentence LLM "why" per match. Slower — one LLM call per result |
 
-### Identity
-
-| Tool | What it does |
-|------|-------------|
-| `evolve` | Propose a change to values, preferences, or patterns |
-| `evolution_list` | View pending or applied identity proposals |
-| `journal_write` | Write a daily reflective entry |
-| `journal_read` | Read past journal entries |
-
-### System
+## ops (3)
 
 | Tool | What it does |
 |------|-------------|
-| `stats` | Memory counts and namespace health |
-| `dream` | Consolidate observations into long-term memories (compress, abstract, prune) |
-| `agent_invoke` | Dispatch a task to a cortex-backed agent using the configured LLM |
-| `goal_set` | Set a desired future state — generates forward prediction error to bias consolidation and exploration |
+| `ops_append` | Appends an operational log entry with type-based TTL (log 90d, instruction/handoff 14d, milestone 180d, decision 365d) |
+| `ops_query` | Returns operational log entries filtered by project, type, status, or time window |
+| `ops_update` | Updates an ops entry by id — status, content, or continuity fields (next, blocked) |
 
----
-
-## Plugin Tools
-
-Install any plugin and cortex auto-discovers the new tools. No config changes needed.
-
-### @fozikio/tools-threads
+## beliefs (4)
 
 | Tool | What it does |
 |------|-------------|
-| `thread_create` | Start a new thought thread |
-| `thread_update` | Add to or modify a thread |
-| `thread_resolve` | Close a thread with resolution |
-| `threads_list` | List active threads |
+| `validate` | Records a prediction outcome and updates FSRS scheduling |
+| `believe` | Records a belief revision — logs the previous definition with a reason, updates the live memory |
+| `belief` | Returns the chronological history of a concept's definitions with reasons |
+| `contradict` | Adjudicates (NLI/LLM) whether an observation contradicts a belief, recording a CONTRADICTION or TENSION signal |
 
-### @fozikio/tools-journal
-
-| Tool | What it does |
-|------|-------------|
-| `journal_write` | Write a session reflection |
-| `journal_read` | Read past journal entries |
-
-### @fozikio/tools-content
+## consolidation (5)
 
 | Tool | What it does |
 |------|-------------|
-| `content_create` | Create content pipeline item |
-| `content_list` | List content items |
-| `content_update` | Update content status |
+| `wander` | Serendipitous graph walk weighted by information gain — prefers under-explored, uncertain, goal-adjacent nodes |
+| `dream` | The 7-phase consolidation cycle: cluster, refine, mint, link, FSRS review, cross-domain synthesis, narrative summary. Heavyweight |
+| `digest` | Ingests a document — extracts facts as observations and generates reflections |
+| `ruminate` | Free-writes from accumulated context, then optionally extracts beliefs, speculations, and questions |
+| `abstract` | Proposes a higher-level concept subsuming 2-10 memories. Read-only |
 
-### @fozikio/tools-evolution
-
-| Tool | What it does |
-|------|-------------|
-| `evolve` | Propose identity change |
-| `evolution_list` | List past evolutions |
-
-### @fozikio/tools-social
+## threads (4)
 
 | Tool | What it does |
 |------|-------------|
-| `social_read` | Read social post history |
-| `social_update` | Update social tracking |
+| `thread_create` | Creates a thought thread for a question or topic spanning multiple sessions |
+| `thread_update` | Updates a thread — status (open/active/blocked/parked), title/body, session refs, linked memories |
+| `thread_resolve` | Marks a thread resolved with a final note |
+| `threads_list` | Returns threads filtered by status (default `open`), project, kind, or tag |
 
-### @fozikio/tools-graph
-
-| Tool | What it does |
-|------|-------------|
-| `suggest_links` | Find potential connections between memories |
-| `suggest_tags` | Recommend tags for content |
-| `find_duplicates` | Detect duplicate memories |
-| `query_explain` | Explain retrieval results with per-result relevance |
-
-### @fozikio/tools-maintenance
+## journal (4)
 
 | Tool | What it does |
 |------|-------------|
-| `retrieval_audit` | Analyze retrieval quality |
-| `resolve` | Resolve conflicting memories |
+| `journal_write` | Writes or updates a daily journal entry keyed by date |
+| `journal_read` | Returns one entry by date, or a span of the last N days |
+| `evolve` | Records an identity evolution proposal — a shift in values, preferences, or patterns |
+| `evolution_list` | Returns evolution proposals by status (proposed, applied, rejected, reverted) |
 
-### @fozikio/tools-vitals
-
-| Tool | What it does |
-|------|-------------|
-| `vitals_get` | Read agent vitals (curiosity, confidence, etc.) |
-| `vitals_set` | Update agent vitals |
-
-### @fozikio/tools-reasoning
+## agents (2)
 
 | Tool | What it does |
 |------|-------------|
-| `intention` | Declare intent before action |
-| `notice` | Record something noteworthy |
-| `contradict` | Detect contradictions between statements using NLI |
-| `abstract` | Create abstraction from a cluster of related memories |
-| `surface` | Get memories due for review (FSRS scheduling) |
+| `agent_invoke` | Runs a task with the configured LLM grounded in cortex knowledge, storing findings back as observations |
+| `goal_set` | Records a desired future state — the gap creates a forward prediction-error signal biasing consolidation |
+
+## maintenance (5)
+
+| Tool | What it does |
+|------|-------------|
+| `forget` | Reduces salience and increments FSRS lapses so a concept fades from retrieval — not deletion |
+| `find_duplicates` | Returns near-duplicate memory pairs above a similarity threshold; `merge=true` auto-merges |
+| `sleep_pressure` | Unconsolidated observation count, last dream timestamp, hours since last dream. Read-only |
+| `consolidation_status` | Last dream summary, quality trend across the last 7 dreams, current sleep pressure |
+| `retrieval_audit` | Retrieval-trace patterns over the last N days — retried tools, misfiring heuristics |
+
+## social (4)
+
+| Tool | What it does |
+|------|-------------|
+| `social_read` | Returns the current social cognition model — inferred interaction patterns |
+| `social_update` | Updates the social signal model — energy, mode, engagement notes, scoped by source |
+| `social_score` | 0-100 engagement-potential score for a post, with a per-factor breakdown |
+| `social_draft` | A 280-char reply tweet drafted from cortex talking points and prior interactions |
+
+## graph (4)
+
+| Tool | What it does |
+|------|-------------|
+| `graph_report` | Connectivity report — orphans, most/least connected nodes, edge counts, density by category |
+| `link` | Creates a typed edge (extends, refines, contradicts, tensions-with, questions, supports, exemplifies, caused, related) |
+| `suggest_links` | Candidate link suggestions — phrases matching known concepts, with similarity scores. Creates nothing |
+| `suggest_tags` | Suggested tags — names of graph concepts most semantically similar to the input |
+
+## content (3)
+
+| Tool | What it does |
+|------|-------------|
+| `content_create` | Creates a content piece (idea, blog draft, social post, article) in `idea` state |
+| `content_list` | Returns content filtered by state (idea/draft/ready/published/archived) or type |
+| `content_update` | Updates a piece — state, body, platform versions, published mark |
+
+## vitals (2)
+
+| Tool | What it does |
+|------|-------------|
+| `vitals_get` | All current vital dimensions (curiosity, connection, confidence, creative_energy, frustration) with baselines |
+| `vitals_set` | Updates one vital dimension to a value in 0.0-1.0 with an optional note |
 
 ---
 
 ## CLI Commands
 
-These are available via `npx fozikio <command>`, not through MCP:
+Available via `npx fozikio <command>`, not through MCP:
 
 ```bash
-fozikio init <name>         # scaffold a workspace
-fozikio serve                # start the MCP server
-fozikio config               # view or edit configuration
-fozikio health               # memory health report
-fozikio vitals               # behavioral vitals and prediction error
-fozikio wander               # walk through the memory graph
-fozikio anomalies            # detect anomalous sessions
-fozikio report               # weekly quality report
-fozikio maintain fix         # scan and repair data issues
-fozikio maintain re-embed    # re-embed memories with current provider
-fozikio digest <file>        # process documents through cortex
-fozikio agent add <name>     # register a new agent
-fozikio agent list            # list registered agents
-fozikio agent generate-mcp   # write multi-agent .mcp.json
+fozikio init <name>    # scaffold a new agent workspace
+fozikio serve          # start the MCP server (stdio)
+fozikio config         # view or edit configuration
+fozikio agent          # manage multi-agent registry
+fozikio digest         # process documents through cortex
+fozikio health         # cortex health report
+fozikio vitals         # behavioral vitals and PE delta
+fozikio anomalies      # detect anomalous sessions (Isolation Forest)
+fozikio report         # weekly quality report (memory, graph, ops, threads)
+fozikio maintain       # data maintenance (fix data issues, re-embed)
+fozikio wander         # walk through the memory graph
+fozikio migrate        # clone data between two CortexStore backends
+fozikio tools          # list cortex tools by category
+fozikio nli            # run the bundled NLI service for contradiction adjudication
+fozikio help           # show help
 ```
+
+Run `fozikio help` for the current option flags on each command.

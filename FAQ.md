@@ -47,23 +47,15 @@ Think of it like sleep. The agent processes what it's learned and consolidates i
 
 Safety guardrails defined as YAML files. They ship with cortex-engine and are installed to `reflex-rules/` when you run `npx fozikio init`. Rules can block dangerous commands, warn about debug code, or enforce cognitive habits. Powered by [@fozikio/reflex](https://github.com/Fozikio/reflex).
 
-### What plugins are available?
+### Do I need to install plugins?
 
-9 official plugins, all auto-discovered when installed:
+No. As of v1.0.0 all 59 cognitive tools are built into cortex-engine core.
 
-| Plugin | What it adds |
-|--------|-------------|
-| `@fozikio/tools-threads` | Thought threads |
-| `@fozikio/tools-journal` | Session journaling |
-| `@fozikio/tools-content` | Content pipeline |
-| `@fozikio/tools-evolution` | Identity evolution |
-| `@fozikio/tools-social` | Social cognition |
-| `@fozikio/tools-graph` | Graph analysis |
-| `@fozikio/tools-maintenance` | Memory maintenance |
-| `@fozikio/tools-vitals` | Health metrics |
-| `@fozikio/tools-reasoning` | Cognitive reasoning |
+The nine `@fozikio/tools-*` packages (threads, journal, content, evolution, social, graph, maintenance, vitals, reasoning) were absorbed into the engine and are now **deprecated** — the versions on npm are frozen and unmaintained. Don't install them; you already have those tools.
 
-Install any of them: `npm install @fozikio/tools-threads`
+A 12-tool core set is active by default. Enable the rest per-namespace via `npx fozikio config`, and see the full list with `npx fozikio tools` or the [Tool Reference](Tool-Reference).
+
+Third-party plugin authoring is still supported — see [Plugin Authoring](Plugin-Authoring).
 
 ## Troubleshooting
 
@@ -77,7 +69,7 @@ The built-in embedding model downloads on first use (~50MB). Subsequent runs use
 
 ### "Tool not found" in MCP client
 
-Make sure cortex-engine is installed (`npm install cortex-engine`) and your `.mcp.json` is configured. Restart your MCP client after config changes. For plugins, install them in the same project directory.
+Make sure cortex-engine is installed (`npm install @fozikio/cortex-engine`) and your `.mcp.json` is configured. Restart your MCP client after config changes. If the tool you want isn't in the 12-tool default core set, enable its category with `npx fozikio config` — it ships with the engine, so there's nothing extra to install.
 
 ### SQLite "database is locked"
 

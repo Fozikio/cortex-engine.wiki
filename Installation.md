@@ -37,7 +37,7 @@ npx fozikio init --here                        # scaffold into current directory
 ## Option B: Add to an existing project
 
 ```bash
-npm install cortex-engine@0.6.0
+npm install @fozikio/cortex-engine
 ```
 
 Then configure your MCP client — see [[MCP Integration]].

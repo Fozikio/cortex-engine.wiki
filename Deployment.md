@@ -7,7 +7,7 @@ cortex-engine can run locally (MCP stdio), or as a hosted service on Cloud Run.
 The simplest setup. cortex-engine runs as a subprocess of your AI client:
 
 ```bash
-npm install cortex-engine
+npm install @fozikio/cortex-engine
 # Configure via .mcp.json — see [[MCP Integration]]
 ```
 
@@ -33,7 +33,7 @@ cortex-engine is a library. To serve it over HTTP, wrap it in a simple server. H
 ```bash
 mkdir my-cortex-server && cd my-cortex-server
 npm init -y
-npm install cortex-engine hono @hono/node-server
+npm install @fozikio/cortex-engine hono @hono/node-server
 ```
 
 ```typescript
