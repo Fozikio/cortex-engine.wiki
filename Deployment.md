@@ -26,56 +26,41 @@ Run cortex as an HTTP service for remote access, multi-agent setups, or shared m
   - Artifact Registry (for container images)
 - `gcloud` CLI authenticated
 
-### Create a server wrapper
+### Serve the REST API
 
-cortex-engine is a library. To serve it over HTTP, wrap it in a simple server. Here's a minimal example using Hono:
+cortex-engine ships its own REST server — there is nothing to wrap. The same
+`EngineContext` that backs the MCP tools is exposed over HTTP, so tool behaviour is
+identical across both transports:
 
 ```bash
-mkdir my-cortex-server && cd my-cortex-server
-npm init -y
-npm install @fozikio/cortex-engine hono @hono/node-server
+npx fozikio serve --rest --port 8080 --host 0.0.0.0
 ```
+
+The server refuses to start without `CORTEX_API_TOKEN` (or an explicit
+`--allow-unauthenticated`), and destructive tools — `forget`, `dream`, `evolve`,
+`resolve`, `thread_resolve` — are blocked from the generic REST endpoint; they stay
+available over MCP for direct agent access.
+
+To embed it in a larger Node service instead, use the exported starter:
 
 ```typescript
 // index.ts
-import { serve } from '@hono/node-server';
-import { Hono } from 'hono';
-import { CortexEngine } from 'cortex-engine';
+import { createContext, startRestServer } from '@fozikio/cortex-engine';
 
-const app = new Hono();
-const cortex = new CortexEngine({
-  projectId: process.env.GCP_PROJECT_ID!,
+const engine = await createContext(config);
+await startRestServer(engine, {
+  port: Number(process.env.PORT ?? 8080),
+  host: '0.0.0.0',
+  token: process.env.CORTEX_API_TOKEN,
 });
-
-// Auth middleware
-app.use('*', async (c, next) => {
-  const token = c.req.header('x-cortex-token');
-  if (token !== process.env.CORTEX_API_TOKEN) {
-    return c.json({ error: 'Unauthorized' }, 401);
-  }
-  await next();
-});
-
-// Health check
-app.get('/health', (c) => c.json({ status: 'ok' }));
-
-// Query endpoint
-app.post('/api/query', async (c) => {
-  const { query, limit } = await c.req.json();
-  const results = await cortex.query(query, { limit });
-  return c.json(results);
-});
-
-// Observe endpoint
-app.post('/api/observe', async (c) => {
-  const { content, tags } = await c.req.json();
-  const result = await cortex.observe(content, { tags });
-  return c.json(result);
-});
-
-serve({ fetch: app.fetch, port: 8080 });
-console.log('Cortex server running on :8080');
 ```
+
+> There is no `CortexEngine` class, and the package is scoped —
+> `@fozikio/cortex-engine`, never bare `cortex-engine`. Earlier revisions of this page
+> showed a hand-rolled Hono wrapper around both; neither has ever existed.
+
+For a container, the published image already does this:
+`ghcr.io/fozikio/cortex-engine:latest` reads `PORT` and `HOST` and serves on 8080.
 
 ### Deploy
 

@@ -19,39 +19,46 @@ tools-<name>/
 
 ```typescript
 // src/index.ts
-import type { CortexPlugin, CortexInstance } from 'cortex-engine';
+import type { ToolPlugin, ToolDefinition, ToolContext } from '@fozikio/cortex-engine';
 
-export const myPlugin: CortexPlugin = {
-  name: 'my-plugin',
-  version: '0.1.0',
-  tools: [
-    {
-      name: 'my_custom_tool',
-      description: 'A tool that does something useful for the agent',
-      parameters: {
-        type: 'object',
-        properties: {
-          input: {
-            type: 'string',
-            description: 'The input to process',
-          },
-        },
-        required: ['input'],
-      },
-      handler: async (cortex: CortexInstance, params: { input: string }) => {
-        // You have full access to the cortex instance
-        const related = await cortex.query(params.input);
-
-        // Process and return
-        return {
-          processed: true,
-          related_count: related.length,
-          summary: `Found ${related.length} related memories`,
-        };
+const myCustomTool: ToolDefinition = {
+  name: 'my_custom_tool',
+  description: 'A tool that does something useful for the agent',
+  // category and whenToUse are required — they drive tool discovery and the
+  // [category] prefix the agent sees in the MCP description.
+  category: 'meta',
+  whenToUse: 'When you need to summarise what the graph already knows about an input',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      input: {
+        type: 'string',
+        description: 'The input to process',
       },
     },
-  ],
+    required: ['input'],
+  },
+  // Handlers take (args, ctx) — the engine context, not a "cortex instance".
+  handler: async (args: Record<string, unknown>, ctx: ToolContext) => {
+    const input = args['input'] as string;
+    const store = ctx.namespaces.getStore(ctx.namespaces.getDefaultNamespace());
+    const related = await store.searchText(input, 10);
+
+    return {
+      processed: true,
+      related_count: related.length,
+      summary: `Found ${related.length} related memories`,
+    };
+  },
 };
+
+// The loader reads the *default* export and expects { name, tools }.
+const myPlugin: ToolPlugin = {
+  name: 'my-plugin',
+  tools: [myCustomTool],
+};
+
+export default myPlugin;
 ```
 
 ## package.json
@@ -131,11 +138,15 @@ npm install @fozikio/tools-my-plugin
 And register it:
 
 ```typescript
-import { CortexEngine } from 'cortex-engine';
-import { myPlugin } from '@fozikio/tools-my-plugin';
+// A plugin is loaded by package specifier, not by importing it yourself.
+// List it under `plugins` in the cortex config; the engine imports the
+// package and reads its default export:
 
-const cortex = new CortexEngine({
-  projectId: 'your-project',
-  plugins: [myPlugin],
-});
+//   cortex:
+//     plugins:
+//       - "@fozikio/tools-my-plugin"
+
+// The loader only trusts packages resolved from node_modules under
+// @fozikio/* or cortex-*, so a local plugin must be linked there
+// (npm link / workspace) rather than loaded from a relative path.
 ```

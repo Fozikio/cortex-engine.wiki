@@ -25,7 +25,7 @@ Add to `.mcp.json` in your project root:
   "mcpServers": {
     "cortex": {
       "command": "npx",
-      "args": ["-y", "@fozikio/cortex-engine@1.3.0"]
+      "args": ["-y", "@fozikio/cortex-engine"]
     }
   }
 }
@@ -40,7 +40,7 @@ Windows requires the `cmd /c` wrapper to avoid `spawn npx ENOENT` errors:
   "mcpServers": {
     "cortex": {
       "command": "cmd",
-      "args": ["/c", "npx", "-y", "@fozikio/cortex-engine@1.3.0"]
+      "args": ["/c", "npx", "-y", "@fozikio/cortex-engine"]
     }
   }
 }
@@ -57,7 +57,7 @@ Add to `claude_desktop_config.json` (same platform rules as above):
   "mcpServers": {
     "cortex": {
       "command": "npx",
-      "args": ["-y", "@fozikio/cortex-engine@1.3.0"]
+      "args": ["-y", "@fozikio/cortex-engine"]
     }
   }
 }
@@ -95,7 +95,7 @@ Add to `claude_desktop_config.json` (same platform rules as above):
 
 ## Available Tools
 
-The engine ships **59 cognitive tools**. Twelve are active by default — the rest are enabled per-namespace via config.
+The engine ships **60 cognitive tools**. Twelve are active by default — the rest are enabled per-namespace via config.
 
 **Default core set (12):**
 
@@ -108,11 +108,11 @@ The engine ships **59 cognitive tools**. Twelve are active by default — the re
 
 **Commonly enabled next:** `believe`, `reflect`, `digest`, `predict`, `validate`, `wander`, `dream`, `thread_create`, `thread_update`, `thread_resolve`, `threads_list`, `journal_write`, `journal_read`, `evolve`, `evolution_list`.
 
-See [[Tool Reference]] for all 59 by category.
+See [[Tool Reference]] for all 60 by category.
 
 ## Enabling the rest of the tools
 
-Nothing to install — all 59 cognitive tools ship inside cortex-engine as of v1.0.0. Only the core set is active by default; the remaining categories (threads, journal, content, social, graph, maintenance, vitals, consolidation, beliefs, agents) are enabled per-namespace in your config:
+Nothing to install — all 60 cognitive tools ship inside cortex-engine as of v1.0.0. Only the core set is active by default; the remaining categories (threads, journal, content, social, graph, maintenance, vitals, consolidation, beliefs, agents) are enabled per-namespace in your config:
 
 ```bash
 npx fozikio tools     # list every tool by category

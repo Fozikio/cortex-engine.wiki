@@ -20,7 +20,7 @@ Open your project in Claude Code or Cursor. Cortex tools are available immediate
 
 ## 3. Start using it
 
-Your agent now has **59 cognitive tools**. Try these:
+Your agent now has **60 cognitive tools**. Try these:
 
 ```
 > observe("I prefer TypeScript over JavaScript for backend work")
@@ -31,7 +31,7 @@ Your agent now has **59 cognitive tools**. Try these:
 
 ## 4. Enable more tools (optional)
 
-All 59 tools ship inside the engine — there is nothing extra to install. A 12-tool core set is active by default; enable the rest per-namespace in your config.
+All 60 tools ship inside the engine — there is nothing extra to install. A 12-tool core set is active by default; enable the rest per-namespace in your config.
 
 ```bash
 npx fozikio tools     # list every tool by category

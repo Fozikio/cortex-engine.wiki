@@ -49,7 +49,7 @@ Safety guardrails defined as YAML files. They ship with cortex-engine and are in
 
 ### Do I need to install plugins?
 
-No. As of v1.0.0 all 59 cognitive tools are built into cortex-engine core.
+No. As of v1.0.0 all 60 cognitive tools are built into cortex-engine core.
 
 The nine `@fozikio/tools-*` packages (threads, journal, content, evolution, social, graph, maintenance, vitals, reasoning) were absorbed into the engine and are now **deprecated** — the versions on npm are frozen and unmaintained. Don't install them; you already have those tools.
 

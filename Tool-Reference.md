@@ -1,6 +1,6 @@
 # Tool Reference
 
-Complete list of tools available in cortex-engine. As of v1.0.0, all cognitive tools are built into core — **59 tools total**, no separate installs needed.
+Complete list of tools available in cortex-engine. As of v1.0.0, all cognitive tools are built into core — **60 tools total**, no separate installs needed.
 
 > The `@fozikio/tools-*` npm packages are **deprecated**. They were absorbed into the engine at v1.0.0 and are no longer maintained — do not install them. See [FAQ](FAQ) for details.
 
@@ -71,7 +71,7 @@ Tools are grouped by the engine's own category taxonomy. Only a 12-tool core set
 | `thread_resolve` | Marks a thread resolved with a final note |
 | `threads_list` | Returns threads filtered by status (default `open`), project, kind, or tag |
 
-## journal (4)
+## journal (5)
 
 | Tool | What it does |
 |------|-------------|
@@ -79,6 +79,7 @@ Tools are grouped by the engine's own category taxonomy. Only a 12-tool core set
 | `journal_read` | Returns one entry by date, or a span of the last N days |
 | `evolve` | Records an identity evolution proposal — a shift in values, preferences, or patterns |
 | `evolution_list` | Returns evolution proposals by status (proposed, applied, rejected, reverted) |
+| `evolution_resolve` | Marks an evolution proposal applied, rejected, or reverted — closes the loop `evolve` opens |
 
 ## agents (2)
 
@@ -134,20 +135,45 @@ Tools are grouped by the engine's own category taxonomy. Only a 12-tool core set
 
 ## CLI Commands
 
-Available via `npx fozikio <command>`, not through MCP:
+Available via `npx fozikio <command>`, not through MCP. As of v1.4.0 the CLI is a
+noun-verb tree; the flat forms below still work as aliases.
+
+**Services and status**
+
+```bash
+fozikio                # no arguments: the interactive shell
+fozikio up             # start every service, wait until ready (--watch to supervise)
+fozikio down           # stop every service
+fozikio status         # service status (exit 1 if unhealthy)
+fozikio doctor         # diagnose the install, with fixes
+fozikio dashboard      # live service and memory view (needs a TTY)
+fozikio service start|stop|restart|status|logs [name]
+```
+
+**Memory**
+
+```bash
+fozikio memory health      # cortex health report
+fozikio memory vitals      # behavioral vitals and PE delta
+fozikio memory report      # weekly quality report (memory, graph, ops, threads)
+fozikio memory anomalies   # detect anomalous sessions (Isolation Forest)
+fozikio memory wander      # walk through the memory graph
+fozikio memory maintain    # data maintenance (fix data issues, re-embed)
+fozikio memory digest      # process documents through cortex
+```
+
+Each of these is also reachable by its bare name — `fozikio health`, `fozikio vitals`,
+`fozikio report`, `fozikio anomalies`, `fozikio wander`, `fozikio maintain`,
+`fozikio digest` — kept as aliases from the pre-1.4.0 flat layout.
+
+**Everything else**
 
 ```bash
 fozikio init <name>    # scaffold a new agent workspace
 fozikio serve          # start the MCP server (stdio)
 fozikio config         # view or edit configuration
 fozikio agent          # manage multi-agent registry
-fozikio digest         # process documents through cortex
-fozikio health         # cortex health report
-fozikio vitals         # behavioral vitals and PE delta
-fozikio anomalies      # detect anomalous sessions (Isolation Forest)
-fozikio report         # weekly quality report (memory, graph, ops, threads)
-fozikio maintain       # data maintenance (fix data issues, re-embed)
-fozikio wander         # walk through the memory graph
+fozikio update         # update the installed engine
 fozikio migrate        # clone data between two CortexStore backends
 fozikio tools          # list cortex tools by category
 fozikio nli            # run the bundled NLI service for contradiction adjudication
