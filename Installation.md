@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **Node.js** 20+ (LTS recommended)
+- **Node.js** 22 or newer (`engines: node >=22` since 1.5.0)
 
 That's it. No cloud accounts needed for local use.
 
