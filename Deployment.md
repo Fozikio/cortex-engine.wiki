@@ -1,6 +1,7 @@
 # Deployment
 
-cortex-engine can run locally (MCP stdio), or as a hosted service on Cloud Run.
+cortex-engine can run locally as an MCP stdio subprocess, as a shared local server over MCP
+Streamable HTTP (1.8.0+), or as a hosted service on Cloud Run or Railway.
 
 ## Local (MCP stdio)
 
@@ -13,6 +14,22 @@ npm install @fozikio/cortex-engine
 
 **Pros:** No server to manage, works offline (with Ollama for embeddings)
 **Cons:** Only accessible from the local machine
+
+## Shared local server (MCP over Streamable HTTP)
+
+One SQLite store may only be opened by one process (`docs/concurrency.md`), so a main
+checkout and its worktrees cannot each spawn their own stdio server. Since 1.8.0 they
+don't have to: run one server and have every client connect to it over MCP.
+
+```bash
+CORTEX_API_TOKEN=<token> npx fozikio serve --agent <name> --rest --port 3111   # binds 127.0.0.1
+```
+
+Each client's `.mcp.json` points at `http://127.0.0.1:3111/mcp` with `"type": "http"` —
+see [[MCP Integration]].
+
+**Pros:** Many sessions, one store; same tool list as stdio
+**Cons:** A server to keep running
 
 ## Cloud Run (Hosted)
 

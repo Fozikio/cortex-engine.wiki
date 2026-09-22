@@ -123,22 +123,37 @@ Restart your MCP client after changing the active set and the new tools appear.
 
 > The `@fozikio/tools-*` npm packages are **deprecated**. They were absorbed into core at v1.0.0 and are frozen on npm — installing them adds nothing. Third-party plugin authoring is still supported; see [[Plugin Authoring]].
 
-## Remote Cortex (Cloud Run)
+## Shared or remote cortex (MCP over HTTP)
 
-Instead of running cortex locally, you can connect to a hosted instance:
+Since 1.8.0, `fozikio serve --rest` also serves MCP over **Streamable HTTP** at `/mcp`.
+Each client gets its own MCP session (keyed by the `mcp-session-id` header) over one
+engine, with the same tool list as stdio.
+
+This is the answer to the one-process-per-SQLite-file rule: a main checkout and its
+worktrees, or several agents on one host, point `.mcp.json` at one running server
+instead of each spawning a stdio server on the same file.
+
+```bash
+CORTEX_API_TOKEN=<token> npx fozikio serve --agent <name> --rest --port 3111   # binds 127.0.0.1
+```
 
 ```json
 {
   "mcpServers": {
     "cortex": {
-      "type": "sse",
-      "url": "https://your-cortex-service.run.app/mcp",
+      "type": "http",
+      "url": "http://127.0.0.1:3111/mcp",
       "headers": {
-        "x-cortex-token": "your-api-token"
+        "x-cortex-token": "${CORTEX_API_TOKEN}"
       }
     }
   }
 }
 ```
+
+The same config points at a hosted instance — swap the URL for your Cloud Run or
+Railway host. Auth is the REST token, in `x-cortex-token` or `Authorization: Bearer`.
+The generic `/api/tools/:name` blocklist does not apply to `/mcp`: that is an agent's
+own session.
 
 See [[Deployment]] for setting up your own hosted instance.
