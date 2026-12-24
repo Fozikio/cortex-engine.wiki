@@ -12,7 +12,7 @@ cortex-engine runs as an MCP (Model Context Protocol) server, giving any MCP-com
 
 ## Quick Setup
 
-The fastest path: run `npx fozikio init my-agent` and open the directory in your MCP client. It generates a `.mcp.json` that works immediately.
+The fastest path: run `npm install @fozikio/cortex-engine`, then `npx fozikio init my-agent`, and open the directory in your MCP client. It generates a `.mcp.json` that works immediately.
 
 ## Manual Configuration
 

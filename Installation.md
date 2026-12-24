@@ -9,6 +9,7 @@ That's it. No cloud accounts needed for local use.
 ## Option A: Scaffold a workspace (recommended)
 
 ```bash
+npm install @fozikio/cortex-engine
 npx fozikio init my-agent
 cd my-agent
 ```
